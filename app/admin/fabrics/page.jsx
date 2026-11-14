@@ -19,6 +19,7 @@ import {
   Calendar,
   Receipt,
   Users,
+  ShieldAlert,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import DashboardLayout from "@/components/layout/DashboardLayout";
@@ -299,6 +300,27 @@ export default function FabricManagement() {
       setIsDeletingSelection(false);
     }
   };
+
+  if (user && user.role !== "admin") {
+    return (
+      <DashboardLayout>
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <div className="bg-white rounded-2xl shadow-soft p-10 max-w-md text-center">
+            <div className="w-16 h-16 bg-amber-50 rounded-full flex items-center justify-center mx-auto mb-4">
+              <ShieldAlert className="w-8 h-8 text-amber-500" />
+            </div>
+            <h2 className="font-serif text-2xl font-bold text-espresso mb-3">
+              Administrator Access Required
+            </h2>
+            <p className="text-muted text-sm leading-relaxed">
+              Fabric management is restricted to authorized Atelier Administrators.
+              Please sign in with an administrator account to manage fabrics and customer selections.
+            </p>
+          </div>
+        </div>
+      </DashboardLayout>
+    );
+  }
 
   return (
     <DashboardLayout>

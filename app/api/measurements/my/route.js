@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import connectDB from "@/lib/db";
 import Measurement from "@/models/Measurement";
 import Customer from "@/models/Customer";
+import User from "@/models/User";
 import { requireAuth } from "@/lib/auth";
 
 const getOrCreateCustomerForUser = async (user) => {
