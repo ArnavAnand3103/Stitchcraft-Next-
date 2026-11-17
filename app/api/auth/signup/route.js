@@ -63,7 +63,7 @@ export async function POST(req) {
       console.error("[Sync] Error auto-syncing customer:", syncErr.message);
     }
 
-    const token = generateToken(user._id);
+    const token = generateToken(user._id, user.role);
     const response = NextResponse.json(
       { user: user.toJSON(), message: "Account created successfully" },
       { status: 201 }

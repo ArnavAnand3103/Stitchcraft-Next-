@@ -38,7 +38,7 @@ export async function POST(req) {
       );
     }
 
-    const token = generateToken(user._id);
+    const token = generateToken(user._id, user.role);
     const response = NextResponse.json({ user: user.toJSON(), message: "Logged in successfully" });
     response.cookies.set("token", token, cookieOptions(remember));
     return response;

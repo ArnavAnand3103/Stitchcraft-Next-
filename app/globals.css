@@ -16,6 +16,61 @@
   --shadow-soft: 0 1px 2px rgba(41, 34, 31, 0.04), 0 8px 24px -8px rgba(41, 34, 31, 0.12);
 }
 
+/* ── Dark mode token overrides ───────────────────────────────────────────── */
+/* Re-map the same custom-property names so every component switches for free */
+.dark {
+  --tw-bg-opacity: 1;
+}
+
+/* Override Tailwind utility output by targeting class combos */
+.dark body,
+.dark [data-theme="dark"] {
+  background-color: #1a1612;
+  color: #e8e0d6;
+}
+
+/* Remap named colours used throughout the app */
+.dark .bg-ivory  { background-color: #1a1612 !important; }
+.dark .bg-white  { background-color: #231f1b !important; }
+.dark .text-espresso { color: #e8e0d6 !important; }
+.dark .text-muted    { color: #9e9188 !important; }
+.dark .border-line   { border-color: #3a342e !important; }
+.dark .bg-\[#F8F6F2\] { background-color: #1a1612 !important; }
+
+/* Cards and surfaces */
+.dark .rounded-2xl.bg-white,
+.dark .rounded-xl.bg-white,
+.dark .rounded-lg.bg-white {
+  background-color: #231f1b !important;
+  border-color: #3a342e !important;
+}
+
+/* Sidebar — keep its own dark background */
+.dark aside { background-color: #0d0b09 !important; }
+
+/* Navbar */
+.dark header { background-color: #1e1a16 !important; border-color: #3a342e !important; }
+.dark header .bg-white\/95 { background-color: #1e1a16cc !important; }
+
+/* Inputs */
+.dark input,
+.dark textarea,
+.dark select {
+  background-color: #2a2420 !important;
+  color: #e8e0d6 !important;
+  border-color: #3a342e !important;
+}
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: #6b6058 !important;
+}
+
+/* Table rows */
+.dark .hover\:bg-ivory:hover { background-color: #231f1b !important; }
+
+/* Ivory backgrounds used as page bg */
+.dark .min-h-screen { background-color: #1a1612 !important; }
+
 @layer base {
   html {
     -webkit-font-smoothing: antialiased;

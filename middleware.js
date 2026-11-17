@@ -1,6 +1,19 @@
 import { NextResponse } from "next/server";
+import { jwtVerify } from "jose/jwt/verify";
 
-export function middleware(request) {
+const JWT_SECRET = process.env.JWT_SECRET || "supersecretstitchcraftkey_change_in_production_min_32_chars";
+const secret = new TextEncoder().encode(JWT_SECRET);
+
+async function decodeToken(token) {
+  try {
+    const { payload } = await jwtVerify(token, secret);
+    return payload; // { id, role, iat, exp }
+  } catch {
+    return null;
+  }
+}
+
+export async function middleware(request) {
   const { pathname } = request.nextUrl;
   const token = request.cookies.get("token")?.value;
 
@@ -10,23 +23,67 @@ export function middleware(request) {
     pathname.startsWith("/forgot-password") ||
     pathname.startsWith("/reset-password");
 
-  const isProtectedRoute =
+  const isAdminRoute = pathname.startsWith("/admin");
+
+  // Shared routes: accessible by any authenticated user (admin or customer)
+  const isSharedRoute =
+    pathname.startsWith("/notifications") ||
+    pathname.startsWith("/profile");
+
+  const isCustomerRoute =
     pathname.startsWith("/dashboard") ||
-    pathname.startsWith("/admin") ||
     pathname.startsWith("/my-measurements") ||
     pathname.startsWith("/fabrics") ||
-    pathname.startsWith("/my-fabrics");
+    pathname.startsWith("/my-fabrics") ||
+    pathname.startsWith("/my-bookings") ||
+    pathname.startsWith("/book-stitch") ||
+    pathname.startsWith("/my-trials") ||
+    pathname.startsWith("/schedule-trial") ||
+    pathname.startsWith("/my-orders") ||
+    pathname.startsWith("/my-payments") ||
+    pathname.startsWith("/make-payment");
 
-  // If trying to access protected route without token, redirect to login
+  const isProtectedRoute = isAdminRoute || isCustomerRoute || isSharedRoute;
+
+  // No token → redirect to login for protected routes
   if (isProtectedRoute && !token) {
     const url = new URL("/login", request.url);
     url.searchParams.set("from", pathname);
     return NextResponse.redirect(url);
   }
 
-  // If already logged in and visiting login/signup, redirect to home
+  // Already logged in → redirect away from auth pages to correct dashboard
   if (isAuthRoute && token) {
-    return NextResponse.redirect(new URL("/", request.url));
+    const payload = await decodeToken(token);
+    if (payload) {
+      const dest = payload.role === "admin" ? "/admin" : "/dashboard";
+      return NextResponse.redirect(new URL(dest, request.url));
+    }
+    // Invalid token on auth route — let through (page will handle)
+    return NextResponse.next();
+  }
+
+  // Logged in and hitting a protected route — enforce role boundaries
+  if (isProtectedRoute && token) {
+    const payload = await decodeToken(token);
+
+    // Invalid/expired token → send to login
+    if (!payload) {
+      const url = new URL("/login", request.url);
+      url.searchParams.set("from", pathname);
+      return NextResponse.redirect(url);
+    }
+
+    // Admin trying to access customer-only routes → redirect to /admin
+    // Shared routes (/profile, /notifications) are allowed for all roles
+    if (isCustomerRoute && !isSharedRoute && payload.role === "admin") {
+      return NextResponse.redirect(new URL("/admin", request.url));
+    }
+
+    // Non-admin trying to access admin routes → redirect to /dashboard
+    if (isAdminRoute && payload.role !== "admin") {
+      return NextResponse.redirect(new URL("/dashboard", request.url));
+    }
   }
 
   return NextResponse.next();
@@ -39,6 +96,16 @@ export const config = {
     "/my-measurements/:path*",
     "/fabrics/:path*",
     "/my-fabrics/:path*",
+    "/my-bookings/:path*",
+    "/book-stitch/:path*",
+    "/my-trials/:path*",
+    "/schedule-trial/:path*",
+    "/my-orders/:path*",
+    "/my-payments/:path*",
+    "/make-payment/:path*",
+    "/notifications/:path*",
+    "/notifications",
+    "/profile",
     "/login",
     "/signup",
     "/forgot-password",

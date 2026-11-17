@@ -10,6 +10,17 @@ const nextConfig = {
   experimental: {
     serverComponentsExternalPackages: ["mongoose", "bcrypt"],
   },
+  // Disable webpack pack-file compression to prevent dev cache race condition
+  // (ENOENT errors on *.pack.gz files during hot reload)
+  webpack: (config, { dev }) => {
+    if (dev) {
+      config.cache = {
+        ...config.cache,
+        compression: false,
+      };
+    }
+    return config;
+  },
   images: {
     remotePatterns: [
       {
