@@ -5,6 +5,7 @@ import { runInitialSeed } from "@/lib/seed";
 import User from "@/models/User";
 import Customer from "@/models/Customer";
 import { generateToken, cookieOptions, isEmail, isPhone, isStrongPassword } from "@/lib/auth";
+import { notifyAdminsAndTailors } from "@/lib/createNotification";
 
 export async function POST(req) {
   try {
@@ -56,6 +57,14 @@ export async function POST(req) {
       } catch (syncErr) {
         console.error("[Sync] Error auto-syncing customer:", syncErr.message);
       }
+
+      // Notify tailors and admins
+      await notifyAdminsAndTailors({
+        title: "New Customer Registration",
+        message: `${name} (${email}) has registered as a new customer.`,
+        type: "General",
+        relatedId: user._id,
+      });
     }
 
     const token = generateToken(user._id, user.role);

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Menu, Scissors } from "lucide-react";
-import { useRouter, usePathname } from "next/navigation";
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 import Sidebar, { NAV_ITEMS } from "./Sidebar";
 import { useAuth } from "../providers/AuthProvider";
@@ -11,7 +11,6 @@ import NotificationBell from "../notifications/NotificationBell";
 export default function DashboardLayout({ children, defaultTab = "dashboard" }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { user } = useAuth();
-  const router = useRouter();
   const pathname = usePathname();
 
   // Derive active tab synchronously from the current pathname
@@ -30,41 +29,12 @@ export default function DashboardLayout({ children, defaultTab = "dashboard" }) 
     return defaultTab || "dashboard";
   })();
 
-  const handleTabSelect = (tabId) => {
-    const isManager = user?.role === "admin" || user?.role === "tailor";
-
-    if (tabId === "customers") {
-      if (isManager) router.push("/admin/customers");
-    } else if (tabId === "measurements") {
-      router.push(isManager ? "/admin/measurements" : "/my-measurements");
-    } else if (tabId === "fabrics") {
-      router.push(isManager ? "/admin/fabrics" : "/fabrics");
-    } else if (tabId === "bookings") {
-      router.push(isManager ? "/admin/bookings" : "/my-bookings");
-    } else if (tabId === "trials") {
-      router.push(isManager ? "/admin/trials" : "/my-trials");
-    } else if (tabId === "orders") {
-      router.push(isManager ? "/admin/orders" : "/my-orders");
-    } else if (tabId === "payments") {
-      router.push(isManager ? "/admin/payments" : "/my-payments");
-    } else if (tabId === "analytics") {
-      if (isManager) router.push("/admin/reports");
-    } else if (tabId === "settings") {
-      router.push("/profile");
-    } else if (tabId === "notifications") {
-      router.push(isManager ? "/admin/notifications" : "/notifications");
-    } else if (tabId === "dashboard") {
-      router.push(isManager ? "/admin" : "/dashboard");
-    }
-  };
-
   const currentNav = NAV_ITEMS.find((item) => item.id === activeTab);
 
   return (
     <div className="flex min-h-screen bg-[#F8F6F2]">
       <Sidebar
         activeTab={activeTab}
-        onSelectTab={handleTabSelect}
         isOpen={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
       />

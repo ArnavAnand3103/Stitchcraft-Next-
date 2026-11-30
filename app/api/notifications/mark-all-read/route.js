@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import connectDB from "@/lib/db";
 import Notification from "@/models/Notification";
+import User from "@/models/User";
 import { requireAuth } from "@/lib/auth";
 
 // PUT /api/notifications/mark-all-read
@@ -11,10 +12,17 @@ export async function PUT(req) {
 
   await connectDB();
 
-  await Notification.updateMany(
-    { userId: user._id, isRead: false },
-    { $set: { isRead: true } }
-  );
+  let query = { userId: user._id, isRead: false };
+
+  if (user.role === "admin" || user.role === "tailor") {
+    const managers = await User.find({ role: { $in: ["admin", "tailor"] } })
+      .select("_id")
+      .lean();
+    const managerIds = managers.map((m) => m._id);
+    query = { userId: { $in: managerIds }, isRead: false };
+  }
+
+  await Notification.updateMany(query, { $set: { isRead: true } });
 
   return NextResponse.json({ message: "All notifications marked as read" });
 }

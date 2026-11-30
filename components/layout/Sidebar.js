@@ -135,10 +135,7 @@ export default function Sidebar({
               <Link
                 key={item.id}
                 href={href}
-                onClick={() => {
-                  if (onSelectTab) onSelectTab(item.id);
-                  onClose();
-                }}
+                onClick={onClose}
                 className={`group flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm transition-all duration-150 ${
                   isActive
                     ? "bg-blue-600 font-semibold text-white shadow-md shadow-blue-600/30"

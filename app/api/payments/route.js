@@ -6,7 +6,7 @@ import Order from "@/models/Order";
 import "@/models/Booking"; // register for nested populate
 import "@/models/Fabric";  // register for nested populate
 import { requireAuth } from "@/lib/auth";
-import createNotification, { getAdminUserId } from "@/lib/createNotification";
+import createNotification, { notifyAdminsAndTailors } from "@/lib/createNotification";
 
 // Helper: get total paid (Successful) for an order
 async function getTotalPaid(orderId) {
@@ -172,17 +172,13 @@ export async function POST(req) {
     relatedId: payment._id,
   });
 
-  // Notify admin
-  const adminId = await getAdminUserId();
-  if (adminId) {
-    await createNotification({
-      userId: adminId,
-      title: "Customer Payment Received",
-      message: `A customer payment of ₹${parsedAmount} has been recorded.`,
-      type: "Payment",
-      relatedId: payment._id,
-    });
-  }
+  // Notify tailor and admin
+  await notifyAdminsAndTailors({
+    title: "Customer Payment Received",
+    message: `A customer payment of ₹${parsedAmount} has been recorded from ${user.name || "a customer"}.`,
+    type: "Payment",
+    relatedId: payment._id,
+  });
 
   return NextResponse.json(
     { payment: populated, message: "Payment recorded successfully" },

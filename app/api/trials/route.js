@@ -4,7 +4,7 @@ import Trial from "@/models/Trial";
 import Booking from "@/models/Booking";
 import "@/models/Fabric"; // register Fabric schema for nested populate on bookingId.fabricId
 import { requireAuth } from "@/lib/auth";
-import createNotification, { getAdminUserId } from "@/lib/createNotification";
+import createNotification, { notifyAdminsAndTailors } from "@/lib/createNotification";
 
 // GET /api/trials
 // Admin → all trials; Customer → own trials only
@@ -100,17 +100,13 @@ export async function POST(req) {
     relatedId: trial._id,
   });
 
-  // Notify admin
-  const adminId = await getAdminUserId();
-  if (adminId) {
-    await createNotification({
-      userId: adminId,
-      title: "New Trial Request",
-      message: "A new trial request has been received from a customer.",
-      type: "Trial",
-      relatedId: trial._id,
-    });
-  }
+  // Notify tailor and admin
+  await notifyAdminsAndTailors({
+    title: "New Trial Request",
+    message: `A new trial request has been received from ${user.name || "a customer"}.`,
+    type: "Trial",
+    relatedId: trial._id,
+  });
 
   return NextResponse.json(
     { trial: populated, message: "Trial request submitted successfully" },

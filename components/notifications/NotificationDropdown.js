@@ -5,9 +5,11 @@ import Link from "next/link";
 import { Bell, ArrowRight, CheckCheck, Loader2 } from "lucide-react";
 import notificationService from "@/services/notificationService";
 import { getErrorMessage } from "@/services/api";
+import { useAuth } from "../providers/AuthProvider";
 import NotificationCard from "./NotificationCard";
 
 export default function NotificationDropdown({ onClose, onCountChange, onRefreshCount }) {
+  const { user } = useAuth();
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -103,7 +105,7 @@ export default function NotificationDropdown({ onClose, onCountChange, onRefresh
       {/* Footer */}
       <div className="border-t border-line p-3">
         <Link
-          href="/notifications"
+          href={user?.role === "admin" || user?.role === "tailor" ? "/admin/notifications" : "/notifications"}
           onClick={onClose}
           className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-ivory py-2.5 text-xs font-semibold text-espresso hover:bg-line transition-colors"
         >

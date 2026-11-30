@@ -5,7 +5,7 @@ import Customer from "@/models/Customer";
 import "@/models/Fabric";      // register Fabric schema for populate on fabricId
 import "@/models/Measurement"; // register Measurement schema for populate on measurementId
 import { requireAuth, requireAdmin } from "@/lib/auth";
-import createNotification, { getAdminUserId } from "@/lib/createNotification";
+import createNotification, { notifyAdminsAndTailors } from "@/lib/createNotification";
 
 // GET /api/bookings
 // - Admin: all bookings
@@ -91,17 +91,13 @@ export async function POST(req) {
     relatedId: booking._id,
   });
 
-  // Notify admin about new booking
-  const adminId = await getAdminUserId();
-  if (adminId) {
-    await createNotification({
-      userId: adminId,
-      title: "New Stitch Booking",
-      message: `A new stitch booking for a ${garmentType} has been received from a customer.`,
-      type: "Booking",
-      relatedId: booking._id,
-    });
-  }
+  // Notify tailor and admin about new booking
+  await notifyAdminsAndTailors({
+    title: "New Stitch Booking",
+    message: `A new stitch booking for a ${garmentType} has been received from ${user.name || "a customer"}.`,
+    type: "Booking",
+    relatedId: booking._id,
+  });
 
   return NextResponse.json(
     { booking: populated, message: "Booking created successfully" },

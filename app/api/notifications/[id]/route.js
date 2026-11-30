@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import connectDB from "@/lib/db";
 import Notification from "@/models/Notification";
+import User from "@/models/User";
 import { requireAuth } from "@/lib/auth";
 
 // PUT /api/notifications/[id]  — mark a single notification as read
@@ -15,8 +16,17 @@ export async function PUT(req, { params }) {
     return NextResponse.json({ message: "Notification not found" }, { status: 404 });
   }
 
-  // Ensure the notification belongs to the authenticated user
-  if (String(notification.userId) !== String(user._id)) {
+  const isManager = user.role === "admin" || user.role === "tailor";
+  let isAllowed = String(notification.userId) === String(user._id);
+
+  if (!isAllowed && isManager) {
+    const targetUser = await User.findById(notification.userId).select("role").lean();
+    if (targetUser && (targetUser.role === "admin" || targetUser.role === "tailor")) {
+      isAllowed = true;
+    }
+  }
+
+  if (!isAllowed) {
     return NextResponse.json({ message: "Forbidden" }, { status: 403 });
   }
 
@@ -38,8 +48,17 @@ export async function DELETE(req, { params }) {
     return NextResponse.json({ message: "Notification not found" }, { status: 404 });
   }
 
-  // Ensure the notification belongs to the authenticated user
-  if (String(notification.userId) !== String(user._id)) {
+  const isManager = user.role === "admin" || user.role === "tailor";
+  let isAllowed = String(notification.userId) === String(user._id);
+
+  if (!isAllowed && isManager) {
+    const targetUser = await User.findById(notification.userId).select("role").lean();
+    if (targetUser && (targetUser.role === "admin" || targetUser.role === "tailor")) {
+      isAllowed = true;
+    }
+  }
+
+  if (!isAllowed) {
     return NextResponse.json({ message: "Forbidden" }, { status: 403 });
   }
 

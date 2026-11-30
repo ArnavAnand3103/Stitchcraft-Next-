@@ -142,27 +142,37 @@ export default function ProfilePage() {
     }
   }, [user, profile]);
 
-  // ── Load profile + settings ────────────────────────────────────────────────
-  const loadProfile = useCallback(async () => {
-    try {
-      const [pRes, sRes] = await Promise.all([
-        profileService.getProfile(),
-        profileService.getSettings(),
-      ]);
-      const u = pRes.data.user;
-      setProfile(u);
-      setForm({ name: u.name || "", phone: u.phone || "", address: u.address || "" });
-      setSettings(sRes.data.settings || { emailNotifications: true, smsNotifications: false, theme: "light" });
-    } catch (err) {
-      if (!profile && !user) {
-        toast.error(getErrorMessage(err));
+  // ── Load profile + settings on mount ───────────────────────────────────────
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      try {
+        const [pRes, sRes] = await Promise.all([
+          profileService.getProfile(),
+          profileService.getSettings(),
+        ]);
+        if (!active) return;
+        const u = pRes.data?.user;
+        if (u) {
+          setProfile(u);
+          setForm({ name: u.name || "", phone: u.phone || "", address: u.address || "" });
+        }
+        if (sRes.data?.settings) {
+          setSettings(sRes.data.settings);
+        }
+      } catch (err) {
+        // silent background failure
+      } finally {
+        if (active) {
+          setLoadingProfile(false);
+        }
       }
-    } finally {
-      setLoadingProfile(false);
     }
-  }, [profile, user]);
-
-  useEffect(() => { loadProfile(); }, [loadProfile]);
+    load();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // ── Profile save ───────────────────────────────────────────────────────────
   async function handleSaveProfile() {
