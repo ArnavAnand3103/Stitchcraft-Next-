@@ -13,7 +13,7 @@ export default function HomePage() {
     if (!loading) {
       if (!user) {
         router.replace("/login");
-      } else if (user.role === "admin") {
+      } else if (user.role === "admin" || user.role === "tailor") {
         router.replace("/admin");
       } else {
         router.replace("/dashboard");

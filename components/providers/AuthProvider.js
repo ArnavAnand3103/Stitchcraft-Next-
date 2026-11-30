@@ -24,26 +24,15 @@ export function AuthProvider({ children }) {
     refreshUser().finally(() => setLoading(false));
   }, [refreshUser]);
 
-  // Re-validate session whenever this tab becomes visible again.
-  // This handles the case where another tab logs in/out as a different user,
-  // which overwrites the shared cookie — on tab focus we re-read from server.
-  useEffect(() => {
-    const onVisibilityChange = () => {
-      if (document.visibilityState === "visible") {
-        refreshUser();
-      }
-    };
-    document.addEventListener("visibilitychange", onVisibilityChange);
-    return () => document.removeEventListener("visibilitychange", onVisibilityChange);
-  }, [refreshUser]);
-
   useEffect(() => {
     const onExpired = async () => {
       try {
         await authService.logout();
       } catch {}
       setUser(null);
-      window.location.href = "/login";
+      if (typeof window !== "undefined" && !window.location.pathname.startsWith("/login")) {
+        window.location.href = "/login";
+      }
     };
     window.addEventListener("auth:expired", onExpired);
     return () => window.removeEventListener("auth:expired", onExpired);

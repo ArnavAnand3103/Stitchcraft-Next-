@@ -17,8 +17,8 @@ export async function DELETE(req, { params }) {
       return NextResponse.json({ message: "Selected fabric record not found" }, { status: 404 });
     }
 
-    // Only owner or admin can remove
-    if (String(selection.userId) !== String(user._id) && user.role !== "admin") {
+    // Only owner or admin/tailor can remove
+    if (String(selection.userId) !== String(user._id) && user.role !== "admin" && user.role !== "tailor") {
       return NextResponse.json({ message: "Forbidden" }, { status: 403 });
     }
 

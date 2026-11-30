@@ -99,8 +99,8 @@ export async function PUT(req, { params }) {
   await trial.save();
   const updated = await getTrialById(params.id);
 
-  // Notify customer when admin confirms or completes the trial
-  if (user.role === "admin" && body.status) {
+  // Notify customer when tailor or admin confirms or completes the trial
+  if ((user.role === "admin" || user.role === "tailor") && body.status) {
     if (body.status === "Confirmed") {
       await createNotification({
         userId: trial.customerId,

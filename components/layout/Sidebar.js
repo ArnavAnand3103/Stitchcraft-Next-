@@ -19,6 +19,7 @@ import {
 import Logo from "../common/Logo";
 import { useAuth } from "../providers/AuthProvider";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useState, useEffect } from "react";
 import toast from "react-hot-toast";
 import { getErrorMessage } from "@/services/api";
@@ -26,7 +27,7 @@ import notificationService from "@/services/notificationService";
 
 export const NAV_ITEMS = [
   { id: "dashboard", label: "Dashboard", icon: LayoutGrid, hasChevron: false },
-  { id: "customers", label: "Customer Management", icon: Users, hasChevron: true },
+  { id: "customers", label: "Customer Management", icon: Users, hasChevron: true, managerOnly: true },
   { id: "measurements", label: "Body Measurements", icon: Ruler, hasChevron: true },
   { id: "fabrics", label: "Fabric Selection", icon: Layers, hasChevron: true },
   { id: "bookings", label: "Stitch Booking", icon: CalendarCheck, hasChevron: true },
@@ -34,7 +35,7 @@ export const NAV_ITEMS = [
   { id: "orders", label: "Order Tracker", icon: PackageCheck, hasChevron: true },
   { id: "payments", label: "Payment Management", icon: CreditCard, hasChevron: true },
   { id: "notifications", label: "Notifications", icon: Bell, hasChevron: false },
-  { id: "analytics", label: "Reports & Analytics", icon: BarChart3, hasChevron: true },
+  { id: "analytics", label: "Reports & Analytics", icon: BarChart3, hasChevron: true, managerOnly: true },
   { id: "settings", label: "Profile & Settings", icon: Settings, hasChevron: true },
 ];
 
@@ -49,17 +50,21 @@ export default function Sidebar({
   const [unreadCount, setUnreadCount] = useState(0);
 
   useEffect(() => {
+    let mounted = true;
     async function fetchCount() {
       try {
         const res = await notificationService.getUnreadCount();
-        setUnreadCount(res.data.count || 0);
+        if (mounted) setUnreadCount(res.data.count || 0);
       } catch {
         // non-critical
       }
     }
     fetchCount();
     const interval = setInterval(fetchCount, 30000);
-    return () => clearInterval(interval);
+    return () => {
+      mounted = false;
+      clearInterval(interval);
+    };
   }, []);
 
   const handleSignOut = async () => {
@@ -71,6 +76,39 @@ export default function Sidebar({
       toast.error(getErrorMessage(err));
     }
   };
+
+  const isManager = user?.role === "admin" || user?.role === "tailor";
+
+  const getHref = (tabId) => {
+    switch (tabId) {
+      case "dashboard":
+        return isManager ? "/admin" : "/dashboard";
+      case "customers":
+        return "/admin/customers";
+      case "measurements":
+        return isManager ? "/admin/measurements" : "/my-measurements";
+      case "fabrics":
+        return isManager ? "/admin/fabrics" : "/fabrics";
+      case "bookings":
+        return isManager ? "/admin/bookings" : "/my-bookings";
+      case "trials":
+        return isManager ? "/admin/trials" : "/my-trials";
+      case "orders":
+        return isManager ? "/admin/orders" : "/my-orders";
+      case "payments":
+        return isManager ? "/admin/payments" : "/my-payments";
+      case "notifications":
+        return isManager ? "/admin/notifications" : "/notifications";
+      case "analytics":
+        return "/admin/reports";
+      case "settings":
+        return "/profile";
+      default:
+        return isManager ? "/admin" : "/dashboard";
+    }
+  };
+
+  const visibleItems = NAV_ITEMS.filter((item) => !item.managerOnly || isManager);
 
   const navContent = (
     <div className="flex h-full flex-col justify-between bg-[#111827] text-slate-200">
@@ -88,16 +126,17 @@ export default function Sidebar({
         </div>
 
         <nav className="space-y-1.5 px-3 py-4">
-          {NAV_ITEMS.map((item) => {
+          {visibleItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
+            const href = getHref(item.id);
 
             return (
-              <button
+              <Link
                 key={item.id}
-                type="button"
+                href={href}
                 onClick={() => {
-                  onSelectTab(item.id);
+                  if (onSelectTab) onSelectTab(item.id);
                   onClose();
                 }}
                 className={`group flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm transition-all duration-150 ${
@@ -130,7 +169,7 @@ export default function Sidebar({
                     {unreadCount > 99 ? "99+" : unreadCount}
                   </span>
                 )}
-              </button>
+              </Link>
             );
           })}
         </nav>

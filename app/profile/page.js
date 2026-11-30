@@ -101,13 +101,17 @@ function StatusMsg({ type, message }) {
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
 export default function ProfilePage() {
-  const { setUser } = useAuth();
+  const { user, setUser } = useAuth();
 
   // ── Profile state ──────────────────────────────────────────────────────────
-  const [profile, setProfile] = useState(null);
-  const [loadingProfile, setLoadingProfile] = useState(true);
+  const [profile, setProfile] = useState(user);
+  const [loadingProfile, setLoadingProfile] = useState(!user);
   const [editing, setEditing] = useState(false);
-  const [form, setForm] = useState({ name: "", phone: "", address: "" });
+  const [form, setForm] = useState({
+    name: user?.name || "",
+    phone: user?.phone || "",
+    address: user?.address || "",
+  });
   const [savingProfile, setSavingProfile] = useState(false);
   const [profileMsg, setProfileMsg] = useState(null); // { type, text }
 
@@ -117,13 +121,29 @@ export default function ProfilePage() {
   const [pwMsg, setPwMsg] = useState(null);
 
   // ── Settings state ─────────────────────────────────────────────────────────
-  const [settings, setSettings] = useState({ emailNotifications: true, smsNotifications: false, theme: "light" });
+  const [settings, setSettings] = useState(
+    user?.settings || { emailNotifications: true, smsNotifications: false, theme: "light" }
+  );
   const [savingSettings, setSavingSettings] = useState(false);
   const [settingsMsg, setSettingsMsg] = useState(null);
 
+  // Sync state if user loads after mount
+  useEffect(() => {
+    if (user && !profile) {
+      setProfile(user);
+      setForm((prev) => ({
+        name: prev.name || user.name || "",
+        phone: prev.phone || user.phone || "",
+        address: prev.address || user.address || "",
+      }));
+      if (user.settings) {
+        setSettings(user.settings);
+      }
+    }
+  }, [user, profile]);
+
   // ── Load profile + settings ────────────────────────────────────────────────
   const loadProfile = useCallback(async () => {
-    setLoadingProfile(true);
     try {
       const [pRes, sRes] = await Promise.all([
         profileService.getProfile(),
@@ -134,11 +154,13 @@ export default function ProfilePage() {
       setForm({ name: u.name || "", phone: u.phone || "", address: u.address || "" });
       setSettings(sRes.data.settings || { emailNotifications: true, smsNotifications: false, theme: "light" });
     } catch (err) {
-      toast.error(getErrorMessage(err));
+      if (!profile && !user) {
+        toast.error(getErrorMessage(err));
+      }
     } finally {
       setLoadingProfile(false);
     }
-  }, []);
+  }, [profile, user]);
 
   useEffect(() => { loadProfile(); }, [loadProfile]);
 
@@ -208,7 +230,7 @@ export default function ProfilePage() {
 
   // ─── Render ────────────────────────────────────────────────────────────────
 
-  if (loadingProfile) {
+  if (loadingProfile && !profile && !user) {
     return (
       <DashboardLayout defaultTab="settings">
         <div className="flex items-center justify-center py-24">
