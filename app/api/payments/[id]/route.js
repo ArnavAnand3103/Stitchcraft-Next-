@@ -31,9 +31,10 @@ export async function GET(req, { params }) {
     return NextResponse.json({ message: "Payment not found" }, { status: 404 });
   }
 
-  // Customers can only view their own payments
+  // Customers can only view their own payments (Admin and Tailor can view all)
   if (
     user.role !== "admin" &&
+    user.role !== "tailor" &&
     String(payment.customerId._id || payment.customerId) !== String(user._id)
   ) {
     return NextResponse.json({ message: "Forbidden" }, { status: 403 });
@@ -66,15 +67,15 @@ export async function PUT(req, { params }) {
   const { user, errorResponse } = await requireAuth(req);
   if (errorResponse) return errorResponse;
 
-  if (user.role !== "admin") {
-    return NextResponse.json({ message: "Only admin can update payments" }, { status: 403 });
+  if (user.role !== "admin" && user.role !== "tailor") {
+    return NextResponse.json({ message: "Only staff can update payments" }, { status: 403 });
   }
 
   await connectDB();
 
   // Re-fetch to guarantee freshest role
   const freshUser = await User.findById(user._id);
-  if (!freshUser || freshUser.role !== "admin") {
+  if (!freshUser || (freshUser.role !== "admin" && freshUser.role !== "tailor")) {
     return NextResponse.json({ message: "Forbidden" }, { status: 403 });
   }
 

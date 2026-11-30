@@ -45,7 +45,7 @@ export async function POST(req) {
   const body = await req.json();
 
   let targetUser = user;
-  if (user.role === "admin") {
+  if (user.role === "admin" || user.role === "tailor") {
     const customerUser = await User.findOne({ role: "customer" });
     if (customerUser) {
       targetUser = customerUser;

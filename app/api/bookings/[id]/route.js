@@ -30,9 +30,10 @@ export async function GET(req, { params }) {
     return NextResponse.json({ message: "Booking not found" }, { status: 404 });
   }
 
-  // Customer can only view their own booking
+  // Customer can only view their own booking (Admin and Tailor can view all)
   if (
     user.role !== "admin" &&
+    user.role !== "tailor" &&
     String(booking.customerId._id) !== String(user._id)
   ) {
     return NextResponse.json({ message: "Forbidden" }, { status: 403 });
@@ -69,10 +70,10 @@ export async function PUT(req, { params }) {
     return NextResponse.json({ message: "Status is required" }, { status: 400 });
   }
 
-  const isAdmin = user.role === "admin";
+  const isAdmin = user.role === "admin" || user.role === "tailor";
 
   if (isAdmin) {
-    // Admin can set any valid status
+    // Admin or Tailor can set any valid status
     booking.status = status;
   } else {
     // Customer can only cancel their own pending booking

@@ -53,7 +53,7 @@ export default function LoginPage() {
         rememberMe: values.rememberMe,
       });
       toast.success(`Welcome back, ${user.name.split(" ")[0]}`);
-      if (user.role === "admin") {
+      if (user.role === "admin" || user.role === "tailor") {
         router.push("/admin");
       } else {
         router.push("/dashboard");

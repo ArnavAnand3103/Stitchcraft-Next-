@@ -20,7 +20,7 @@ import Link from "next/link";
 
 export default function ModuleView({ tab, user }) {
   if (tab === "customers") {
-    if (user?.role === "admin") {
+    if ((user?.role === "admin" || user?.role === "tailor")) {
       return (
         <div className="rounded-2xl border border-line bg-white p-8 shadow-soft text-center max-w-xl mx-auto space-y-4">
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-blue-50 text-blue-600">
@@ -57,7 +57,7 @@ export default function ModuleView({ tab, user }) {
   }
 
   if (tab === "measurements") {
-    if (user?.role === "admin") {
+    if ((user?.role === "admin" || user?.role === "tailor")) {
       return (
         <div className="rounded-2xl border border-line bg-white p-8 shadow-soft text-center max-w-xl mx-auto space-y-4">
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-champagne/15 text-espresso">
@@ -104,7 +104,7 @@ export default function ModuleView({ tab, user }) {
   }
 
   if (tab === "fabrics") {
-    if (user?.role === "admin") {
+    if ((user?.role === "admin" || user?.role === "tailor")) {
       return (
         <div className="rounded-2xl border border-line bg-white p-8 shadow-soft text-center max-w-xl mx-auto space-y-4">
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-blue-50 text-blue-600">
@@ -156,7 +156,7 @@ export default function ModuleView({ tab, user }) {
   }
 
   if (tab === "bookings") {
-    if (user?.role === "admin") {
+    if ((user?.role === "admin" || user?.role === "tailor")) {
       return (
         <div className="rounded-2xl border border-line bg-white p-8 shadow-soft text-center max-w-xl mx-auto space-y-4">
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-blue-50 text-blue-600">
@@ -209,7 +209,7 @@ export default function ModuleView({ tab, user }) {
   }
 
   if (tab === "trials") {
-    if (user?.role === "admin") {
+    if ((user?.role === "admin" || user?.role === "tailor")) {
       return (
         <div className="rounded-2xl border border-line bg-white p-8 shadow-soft text-center max-w-xl mx-auto space-y-4">
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-blue-50 text-blue-600">
@@ -262,7 +262,7 @@ export default function ModuleView({ tab, user }) {
   }
 
   if (tab === "payments") {
-    if (user?.role === "admin") {
+    if ((user?.role === "admin" || user?.role === "tailor")) {
       return (
         <div className="rounded-2xl border border-line bg-white p-8 shadow-soft text-center max-w-xl mx-auto space-y-4">
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-blue-50 text-blue-600">
@@ -315,7 +315,7 @@ export default function ModuleView({ tab, user }) {
   }
 
   if (tab === "orders") {
-    if (user?.role === "admin") {
+    if ((user?.role === "admin" || user?.role === "tailor")) {
       return (
         <div className="rounded-2xl border border-line bg-white p-8 shadow-soft text-center max-w-xl mx-auto space-y-4">
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-blue-50 text-blue-600">
@@ -361,7 +361,7 @@ export default function ModuleView({ tab, user }) {
   }
 
   if (tab === "analytics") {
-    if (user?.role === "admin") {
+    if ((user?.role === "admin" || user?.role === "tailor")) {
       return (
         <div className="rounded-2xl border border-line bg-white p-8 shadow-soft text-center max-w-xl mx-auto space-y-4">
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-blue-50 text-blue-600">
@@ -409,7 +409,7 @@ export default function ModuleView({ tab, user }) {
         </p>
         <div className="pt-2">
           <Link
-            href={user?.role === "admin" ? "/admin/notifications" : "/notifications"}
+            href={(user?.role === "admin" || user?.role === "tailor") ? "/admin/notifications" : "/notifications"}
             className="inline-flex items-center gap-2 rounded-xl bg-champagne px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-champagne/90 transition-colors"
           >
             <span>View Notifications</span>

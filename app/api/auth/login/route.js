@@ -25,9 +25,12 @@ export async function POST(req) {
       return NextResponse.json({ message: "Invalid email or password" }, { status: 401 });
     }
 
-    if (user.approvalStatus === "pending") {
+    if (user.role === "tailor" && user.approvalStatus !== "approved") {
+      user.approvalStatus = "approved";
+      await user.save();
+    } else if (user.approvalStatus === "pending") {
       return NextResponse.json(
-        { code: "PENDING", message: "Your tailor account is awaiting admin approval." },
+        { code: "PENDING", message: "Account is awaiting approval." },
         { status: 403 }
       );
     }

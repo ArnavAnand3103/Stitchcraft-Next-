@@ -60,7 +60,7 @@ export async function POST(req) {
 
     // Determine target customer user
     let targetUser = user;
-    if (user.role === "admin") {
+    if (user.role === "admin" || user.role === "tailor") {
       // If admin tests selecting fabrics, attribute to customer (e.g. Exam)
       const customerUser = await User.findOne({ role: "customer" });
       if (customerUser) {

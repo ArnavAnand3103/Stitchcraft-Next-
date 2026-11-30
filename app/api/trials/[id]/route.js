@@ -33,6 +33,7 @@ export async function GET(req, { params }) {
 
   if (
     user.role !== "admin" &&
+    user.role !== "tailor" &&
     String(trial.customerId._id) !== String(user._id)
   ) {
     return NextResponse.json({ message: "Forbidden" }, { status: 403 });
@@ -63,7 +64,7 @@ export async function PUT(req, { params }) {
 
   const body = await req.json();
 
-  if (user.role === "admin") {
+  if (user.role === "admin" || user.role === "tailor") {
     const { status, confirmedDate, confirmedTime } = body;
 
     if (status) {

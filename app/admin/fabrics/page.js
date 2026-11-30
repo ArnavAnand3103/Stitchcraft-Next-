@@ -137,7 +137,7 @@ export default function FabricManagement() {
 
   // Initial load & live updates
   useEffect(() => {
-    if (user?.role === "admin") {
+    if (user?.role === "admin" || user?.role === "tailor") {
       fetchStats();
       fetchFabrics("", "All");
       fetchAllSelections();
@@ -301,7 +301,7 @@ export default function FabricManagement() {
     }
   };
 
-  if (user && user.role !== "admin") {
+  if (user && user.role !== "admin" && user.role !== "tailor") {
     return (
       <DashboardLayout>
         <div className="flex items-center justify-center min-h-[60vh]">

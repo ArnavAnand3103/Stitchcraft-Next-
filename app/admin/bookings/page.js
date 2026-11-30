@@ -51,7 +51,7 @@ export default function AdminBookingsPage() {
   const [updatingId, setUpdatingId] = useState(null);
 
   useEffect(() => {
-    if (!authLoading && (!user || user.role !== "admin")) {
+    if (!authLoading && (!user || (user.role !== "admin" && user.role !== "tailor"))) {
       router.replace("/login");
     }
   }, [user, authLoading, router]);
@@ -69,7 +69,7 @@ export default function AdminBookingsPage() {
   }, []);
 
   useEffect(() => {
-    if (user?.role === "admin") {
+    if (user?.role === "admin" || user?.role === "tailor") {
       fetchBookings();
     }
   }, [fetchBookings, user]);
@@ -105,7 +105,7 @@ export default function AdminBookingsPage() {
     }
   };
 
-  if (authLoading || !user || user.role !== "admin") {
+  if (authLoading || !user || (user.role !== "admin" && user.role !== "tailor")) {
     return (
       <div className="grid min-h-screen place-items-center bg-[#F8F6F2]">
         <LoadingSpinner size="lg" />

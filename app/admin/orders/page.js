@@ -68,7 +68,7 @@ export default function AdminOrdersPage() {
   const [editTotalAmount, setEditTotalAmount] = useState("");
 
   useEffect(() => {
-    if (!authLoading && (!user || user.role !== "admin")) {
+    if (!authLoading && (!user || (user.role !== "admin" && user.role !== "tailor"))) {
       router.replace("/login");
     }
   }, [user, authLoading, router]);
@@ -86,7 +86,7 @@ export default function AdminOrdersPage() {
   }, []);
 
   useEffect(() => {
-    if (user?.role === "admin") {
+    if (user?.role === "admin" || user?.role === "tailor") {
       fetchOrders();
     }
   }, [fetchOrders, user]);
@@ -179,7 +179,7 @@ export default function AdminOrdersPage() {
     }
   };
 
-  if (authLoading || !user || user.role !== "admin") {
+  if (authLoading || !user || (user.role !== "admin" && user.role !== "tailor")) {
     return (
       <div className="grid min-h-screen place-items-center bg-[#F8F6F2]">
         <LoadingSpinner size="lg" />

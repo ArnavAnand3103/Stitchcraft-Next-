@@ -18,7 +18,7 @@ export async function GET(req) {
 
   let orders;
 
-  if (user.role === "admin") {
+  if (user.role === "admin" || user.role === "tailor") {
     orders = await Order.find()
       .populate({
         path: "bookingId",
@@ -53,7 +53,7 @@ export async function POST(req) {
   const { user, errorResponse } = await requireAuth(req);
   if (errorResponse) return errorResponse;
 
-  if (user.role === "admin") {
+  if (user.role === "admin" || user.role === "tailor") {
     return NextResponse.json(
       { message: "Admins cannot create orders" },
       { status: 403 }

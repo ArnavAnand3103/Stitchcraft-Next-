@@ -15,7 +15,7 @@ export async function GET(req) {
   await connectDB();
 
   let trials;
-  if (user.role === "admin") {
+  if (user.role === "admin" || user.role === "tailor") {
     trials = await Trial.find()
       .populate("customerId", "name email phone")
       .populate({
@@ -42,7 +42,7 @@ export async function POST(req) {
   const { user, errorResponse } = await requireAuth(req);
   if (errorResponse) return errorResponse;
 
-  if (user.role === "admin") {
+  if (user.role === "admin" || user.role === "tailor") {
     return NextResponse.json({ message: "Admins cannot request trials" }, { status: 403 });
   }
 

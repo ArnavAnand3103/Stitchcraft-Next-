@@ -68,7 +68,7 @@ export default function CustomerManagementPage() {
   }, []);
 
   useEffect(() => {
-    if (user?.role === "admin") {
+    if (user?.role === "admin" || user?.role === "tailor") {
       fetchStats();
       fetchCustomers(search);
 
@@ -116,7 +116,7 @@ export default function CustomerManagementPage() {
     }
   };
 
-  if (user && user.role !== "admin") {
+  if (user && user.role !== "admin" && user.role !== "tailor") {
     return (
       <DashboardLayout>
         <div className="flex items-center justify-center min-h-[60vh]">

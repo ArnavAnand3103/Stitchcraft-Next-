@@ -32,7 +32,7 @@ export async function GET(req) {
 
   let payments;
 
-  if (user.role === "admin") {
+  if (user.role === "admin" || user.role === "tailor") {
     payments = await Payment.find()
       .populate("customerId", "name email phone")
       .populate({
@@ -100,7 +100,7 @@ export async function POST(req) {
   const { user, errorResponse } = await requireAuth(req);
   if (errorResponse) return errorResponse;
 
-  if (user.role === "admin") {
+  if (user.role === "admin" || user.role === "tailor") {
     return NextResponse.json({ message: "Admins cannot make payments" }, { status: 403 });
   }
 

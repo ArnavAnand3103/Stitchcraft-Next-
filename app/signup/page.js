@@ -19,7 +19,7 @@ import { isEmail, isPhone, isStrongPassword } from "@/utils/validators";
 
 const ACCOUNT_TYPES = [
   { value: "customer", label: "Customer", desc: "Save measurements and book stitches" },
-  { value: "tailor", label: "Tailor", desc: "Requires admin approval" },
+  { value: "tailor", label: "Tailor", desc: "Manage customers, orders, and stitch requests" },
 ];
 
 const INITIAL = {
@@ -91,7 +91,7 @@ export default function SignupPage() {
 
       setUser(res.user);
       toast.success(`Welcome to StitchCraft, ${res.user.name.split(" ")[0]}`);
-      router.push("/dashboard");
+      router.push(res.user.role === "tailor" || res.user.role === "admin" ? "/admin" : "/dashboard");
     } catch (err) {
       const msg = getErrorMessage(err);
       setServerError(msg);

@@ -42,25 +42,20 @@ export async function POST(req) {
       phone,
       password: hashed,
       role: isTailor ? "tailor" : "customer",
-      approvalStatus: isTailor ? "pending" : "approved",
+      approvalStatus: "approved",
     });
 
-    if (isTailor) {
-      return NextResponse.json(
-        { pending: true, message: "Tailor request submitted. You can sign in once an admin approves your account." },
-        { status: 201 }
-      );
-    }
-
-    // Auto-sync customer to Customer directory
-    try {
-      await Customer.findOneAndUpdate(
-        { email },
-        { name, email, phone, status: "active" },
-        { upsert: true, new: true }
-      );
-    } catch (syncErr) {
-      console.error("[Sync] Error auto-syncing customer:", syncErr.message);
+    if (!isTailor) {
+      // Auto-sync customer to Customer directory
+      try {
+        await Customer.findOneAndUpdate(
+          { email },
+          { name, email, phone, status: "active" },
+          { upsert: true, new: true }
+        );
+      } catch (syncErr) {
+        console.error("[Sync] Error auto-syncing customer:", syncErr.message);
+      }
     }
 
     const token = generateToken(user._id, user.role);

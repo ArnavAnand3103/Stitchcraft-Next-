@@ -20,7 +20,7 @@ export default function CustomerDashboardPage() {
   useEffect(() => {
     if (!loading && !user) {
       router.replace("/login");
-    } else if (!loading && user?.role === "admin") {
+    } else if (!loading && (user?.role === "admin" || user?.role === "tailor")) {
       router.replace("/admin");
     }
   }, [user, loading, router]);

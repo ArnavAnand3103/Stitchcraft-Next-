@@ -58,7 +58,7 @@ export default function BodyMeasurementsPage() {
   const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
-    if (!authLoading && user && user.role !== "admin") {
+    if (!authLoading && user && user.role !== "admin" && user.role !== "tailor") {
       router.replace("/my-measurements");
     }
   }, [user, authLoading, router]);
@@ -94,7 +94,7 @@ export default function BodyMeasurementsPage() {
   }, [search, garmentFilter]);
 
   useEffect(() => {
-    if (user?.role === "admin") {
+    if (user?.role === "admin" || user?.role === "tailor") {
       fetchStats();
       fetchMeasurements();
 
@@ -139,7 +139,7 @@ export default function BodyMeasurementsPage() {
     }
   };
 
-  if (authLoading || (user && user.role !== "admin")) {
+  if (authLoading || (user && user.role !== "admin" && user.role !== "tailor")) {
     return null;
   }
 

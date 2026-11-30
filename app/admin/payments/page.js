@@ -65,7 +65,7 @@ export default function AdminPaymentsPage() {
   const [statusFilter, setStatusFilter] = useState("All");
 
   useEffect(() => {
-    if (!authLoading && (!user || user.role !== "admin")) {
+    if (!authLoading && (!user || (user.role !== "admin" && user.role !== "tailor"))) {
       router.replace("/login");
     }
   }, [user, authLoading, router]);
@@ -87,7 +87,7 @@ export default function AdminPaymentsPage() {
   }, []);
 
   useEffect(() => {
-    if (user?.role === "admin") {
+    if (user?.role === "admin" || user?.role === "tailor") {
       fetchAll();
     }
   }, [fetchAll, user]);
@@ -113,7 +113,7 @@ export default function AdminPaymentsPage() {
     }
   };
 
-  if (authLoading || !user || user.role !== "admin") {
+  if (authLoading || !user || (user.role !== "admin" && user.role !== "tailor")) {
     return (
       <div className="grid min-h-screen place-items-center bg-[#F8F6F2]">
         <LoadingSpinner size="lg" />

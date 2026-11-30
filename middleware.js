@@ -56,7 +56,8 @@ export async function middleware(request) {
   if (isAuthRoute && token) {
     const payload = await decodeToken(token);
     if (payload) {
-      const dest = payload.role === "admin" ? "/admin" : "/dashboard";
+      const isManager = payload.role === "admin" || payload.role === "tailor";
+      const dest = isManager ? "/admin" : "/dashboard";
       return NextResponse.redirect(new URL(dest, request.url));
     }
     // Invalid token on auth route — let through (page will handle)
@@ -74,14 +75,16 @@ export async function middleware(request) {
       return NextResponse.redirect(url);
     }
 
-    // Admin trying to access customer-only routes → redirect to /admin
+    const isManager = payload.role === "admin" || payload.role === "tailor";
+
+    // Manager (Admin or Tailor) trying to access customer-only routes → redirect to /admin
     // Shared routes (/profile, /notifications) are allowed for all roles
-    if (isCustomerRoute && !isSharedRoute && payload.role === "admin") {
+    if (isCustomerRoute && !isSharedRoute && isManager) {
       return NextResponse.redirect(new URL("/admin", request.url));
     }
 
-    // Non-admin trying to access admin routes → redirect to /dashboard
-    if (isAdminRoute && payload.role !== "admin") {
+    // Customer trying to access management routes → redirect to /dashboard
+    if (isAdminRoute && !isManager) {
       return NextResponse.redirect(new URL("/dashboard", request.url));
     }
   }

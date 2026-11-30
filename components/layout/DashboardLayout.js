@@ -67,47 +67,42 @@ export default function DashboardLayout({ children, defaultTab = "dashboard" }) 
   }, [pathname, defaultTab]);
 
   const handleTabSelect = (tabId) => {
-    // Tabs that show a ModuleView card in-place (no navigation) for non-admin users
-    // must still setActiveTab so the sidebar highlights and the card renders.
-    // Tabs that always navigate must setActiveTab after deciding the destination.
+    const isManager = user?.role === "admin" || user?.role === "tailor";
 
     if (tabId === "customers") {
       setActiveTab(tabId);
-      if (user?.role === "admin") router.push("/admin/customers");
-      // customers: non-admin sees ModuleView "access denied" card — no navigation needed
+      if (isManager) router.push("/admin/customers");
     } else if (tabId === "measurements") {
       setActiveTab(tabId);
-      router.push(user?.role === "admin" ? "/admin/measurements" : "/my-measurements");
+      router.push(isManager ? "/admin/measurements" : "/my-measurements");
     } else if (tabId === "fabrics") {
       setActiveTab(tabId);
-      router.push(user?.role === "admin" ? "/admin/fabrics" : "/fabrics");
+      router.push(isManager ? "/admin/fabrics" : "/fabrics");
     } else if (tabId === "bookings") {
       setActiveTab(tabId);
-      router.push(user?.role === "admin" ? "/admin/bookings" : "/my-bookings");
+      router.push(isManager ? "/admin/bookings" : "/my-bookings");
     } else if (tabId === "trials") {
       setActiveTab(tabId);
-      router.push(user?.role === "admin" ? "/admin/trials" : "/my-trials");
+      router.push(isManager ? "/admin/trials" : "/my-trials");
     } else if (tabId === "orders") {
       setActiveTab(tabId);
-      router.push(user?.role === "admin" ? "/admin/orders" : "/my-orders");
+      router.push(isManager ? "/admin/orders" : "/my-orders");
     } else if (tabId === "payments") {
       setActiveTab(tabId);
-      router.push(user?.role === "admin" ? "/admin/payments" : "/my-payments");
+      router.push(isManager ? "/admin/payments" : "/my-payments");
     } else if (tabId === "analytics") {
       setActiveTab(tabId);
-      if (user?.role === "admin") router.push("/admin/reports");
-      // non-admin: ModuleView renders "access denied" card — no navigation needed
+      if (isManager) router.push("/admin/reports");
     } else if (tabId === "settings") {
       setActiveTab(tabId);
       router.push("/profile");
     } else if (tabId === "notifications") {
       setActiveTab(tabId);
-      router.push(user?.role === "admin" ? "/admin/notifications" : "/notifications");
+      router.push(isManager ? "/admin/notifications" : "/notifications");
     } else if (tabId === "dashboard") {
       setActiveTab(tabId);
-      router.push(user?.role === "admin" ? "/admin" : "/dashboard");
+      router.push(isManager ? "/admin" : "/dashboard");
     } else {
-      // settings, analytics (non-admin), etc. — just show ModuleView in place
       setActiveTab(tabId);
     }
   };

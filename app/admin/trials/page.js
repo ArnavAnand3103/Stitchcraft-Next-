@@ -61,7 +61,7 @@ export default function AdminTrialsPage() {
   const [confirmTime, setConfirmTime] = useState("");
 
   useEffect(() => {
-    if (!authLoading && (!user || user.role !== "admin")) {
+    if (!authLoading && (!user || (user.role !== "admin" && user.role !== "tailor"))) {
       router.replace("/login");
     }
   }, [user, authLoading, router]);
@@ -79,7 +79,7 @@ export default function AdminTrialsPage() {
   }, []);
 
   useEffect(() => {
-    if (user?.role === "admin") fetchTrials();
+    if (user?.role === "admin" || user?.role === "tailor") fetchTrials();
   }, [fetchTrials, user]);
 
   // Open view modal and pre-fill confirm fields
@@ -140,7 +140,7 @@ export default function AdminTrialsPage() {
     }
   };
 
-  if (authLoading || !user || user.role !== "admin") {
+  if (authLoading || !user || (user.role !== "admin" && user.role !== "tailor")) {
     return (
       <div className="grid min-h-screen place-items-center bg-[#F8F6F2]">
         <LoadingSpinner size="lg" />

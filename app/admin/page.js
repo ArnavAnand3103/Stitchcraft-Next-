@@ -14,12 +14,12 @@ export default function AdminDashboardPage() {
   const router = useRouter();
 
   useEffect(() => {
-    if (!loading && (!user || user.role !== "admin")) {
+    if (!loading && (!user || (user.role !== "admin" && user.role !== "tailor"))) {
       router.replace("/login");
     }
   }, [user, loading, router]);
 
-  if (loading || !user || user.role !== "admin") {
+  if (loading || !user || (user.role !== "admin" && user.role !== "tailor")) {
     return (
       <div className="grid min-h-screen place-items-center bg-ivory">
         <LoadingSpinner size="lg" />
