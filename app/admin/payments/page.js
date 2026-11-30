@@ -64,12 +64,6 @@ export default function AdminPaymentsPage() {
   const [methodFilter, setMethodFilter] = useState("All");
   const [statusFilter, setStatusFilter] = useState("All");
 
-  useEffect(() => {
-    if (!authLoading && (!user || (user.role !== "admin" && user.role !== "tailor"))) {
-      router.replace("/login");
-    }
-  }, [user, authLoading, router]);
-
   const fetchAll = useCallback(async () => {
     try {
       setLoading(true);

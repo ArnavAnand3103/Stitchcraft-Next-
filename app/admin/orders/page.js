@@ -67,12 +67,6 @@ export default function AdminOrdersPage() {
   const [editDelivery, setEditDelivery] = useState("");
   const [editTotalAmount, setEditTotalAmount] = useState("");
 
-  useEffect(() => {
-    if (!authLoading && (!user || (user.role !== "admin" && user.role !== "tailor"))) {
-      router.replace("/login");
-    }
-  }, [user, authLoading, router]);
-
   const fetchOrders = useCallback(async () => {
     try {
       setLoading(true);

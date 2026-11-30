@@ -55,24 +55,28 @@ export async function middleware(request) {
   // Already logged in → redirect away from auth pages to correct dashboard
   if (isAuthRoute && token) {
     const payload = await decodeToken(token);
-    if (payload) {
+    if (payload && payload.id) {
       const isManager = payload.role === "admin" || payload.role === "tailor";
       const dest = isManager ? "/admin" : "/dashboard";
       return NextResponse.redirect(new URL(dest, request.url));
     }
-    // Invalid token on auth route — let through (page will handle)
-    return NextResponse.next();
+    // Invalid/expired token on auth route — clear it so it doesn't linger
+    const res = NextResponse.next();
+    res.cookies.delete("token");
+    return res;
   }
 
   // Logged in and hitting a protected route — enforce role boundaries
   if (isProtectedRoute && token) {
     const payload = await decodeToken(token);
 
-    // Invalid/expired token → send to login
-    if (!payload) {
+    // Invalid/expired token → clear cookie and redirect to login
+    if (!payload || !payload.id) {
       const url = new URL("/login", request.url);
       url.searchParams.set("from", pathname);
-      return NextResponse.redirect(url);
+      const res = NextResponse.redirect(url);
+      res.cookies.delete("token");
+      return res;
     }
 
     const isManager = payload.role === "admin" || payload.role === "tailor";

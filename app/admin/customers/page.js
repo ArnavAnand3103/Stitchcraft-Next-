@@ -81,7 +81,7 @@ export default function CustomerManagementPage() {
       const interval = setInterval(() => {
         fetchStats();
         fetchCustomers(search);
-      }, 4000);
+      }, 15000);
 
       return () => {
         window.removeEventListener("focus", onFocus);

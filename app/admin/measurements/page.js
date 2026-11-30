@@ -57,12 +57,6 @@ export default function BodyMeasurementsPage() {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  useEffect(() => {
-    if (!authLoading && user && user.role !== "admin" && user.role !== "tailor") {
-      router.replace("/my-measurements");
-    }
-  }, [user, authLoading, router]);
-
   // Fetch stats
   const fetchStats = useCallback(async () => {
     try {
@@ -109,7 +103,7 @@ export default function BodyMeasurementsPage() {
       const interval = setInterval(() => {
         fetchStats();
         fetchMeasurements();
-      }, 4000);
+      }, 15000);
 
       return () => {
         window.removeEventListener("focus", onFocus);

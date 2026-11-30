@@ -38,7 +38,13 @@ export function AuthProvider({ children }) {
   }, [refreshUser]);
 
   useEffect(() => {
-    const onExpired = () => setUser(null);
+    const onExpired = async () => {
+      try {
+        await authService.logout();
+      } catch {}
+      setUser(null);
+      window.location.href = "/login";
+    };
     window.addEventListener("auth:expired", onExpired);
     return () => window.removeEventListener("auth:expired", onExpired);
   }, []);
@@ -56,6 +62,7 @@ export function AuthProvider({ children }) {
   const login = useCallback(async (payload) => {
     const data = await authService.login(payload);
     setUser(data.user);
+    setLoading(false);
     return data.user;
   }, []);
 

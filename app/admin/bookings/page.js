@@ -50,12 +50,6 @@ export default function AdminBookingsPage() {
   const [isDeleting, setIsDeleting] = useState(false);
   const [updatingId, setUpdatingId] = useState(null);
 
-  useEffect(() => {
-    if (!authLoading && (!user || (user.role !== "admin" && user.role !== "tailor"))) {
-      router.replace("/login");
-    }
-  }, [user, authLoading, router]);
-
   const fetchBookings = useCallback(async () => {
     try {
       setLoading(true);

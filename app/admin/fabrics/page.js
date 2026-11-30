@@ -150,7 +150,7 @@ export default function FabricManagement() {
 
       const interval = setInterval(() => {
         fetchAllSelections();
-      }, 4000);
+      }, 15000);
 
       return () => {
         window.removeEventListener("focus", onFocus);

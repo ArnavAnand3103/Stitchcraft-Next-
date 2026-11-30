@@ -60,12 +60,6 @@ export default function AdminTrialsPage() {
   const [confirmDate, setConfirmDate] = useState("");
   const [confirmTime, setConfirmTime] = useState("");
 
-  useEffect(() => {
-    if (!authLoading && (!user || (user.role !== "admin" && user.role !== "tailor"))) {
-      router.replace("/login");
-    }
-  }, [user, authLoading, router]);
-
   const fetchTrials = useCallback(async () => {
     try {
       setLoading(true);

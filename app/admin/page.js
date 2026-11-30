@@ -11,13 +11,6 @@ import LoadingSpinner from "@/components/common/LoadingSpinner";
 
 export default function AdminDashboardPage() {
   const { user, loading } = useAuth();
-  const router = useRouter();
-
-  useEffect(() => {
-    if (!loading && (!user || (user.role !== "admin" && user.role !== "tailor"))) {
-      router.replace("/login");
-    }
-  }, [user, loading, router]);
 
   if (loading || !user || (user.role !== "admin" && user.role !== "tailor")) {
     return (

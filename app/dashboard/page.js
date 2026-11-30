@@ -15,15 +15,6 @@ import { ROLE_LABELS, STATUS_LABELS, formatDate } from "@/utils/accountLabels";
 
 export default function CustomerDashboardPage() {
   const { user, loading } = useAuth();
-  const router = useRouter();
-
-  useEffect(() => {
-    if (!loading && !user) {
-      router.replace("/login");
-    } else if (!loading && (user?.role === "admin" || user?.role === "tailor")) {
-      router.replace("/admin");
-    }
-  }, [user, loading, router]);
 
   if (loading || !user) {
     return (

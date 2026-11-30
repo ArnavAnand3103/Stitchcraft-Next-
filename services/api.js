@@ -11,12 +11,8 @@ api.interceptors.response.use(
   (error) => {
     const url = error.config?.url || "";
     const status = error.response?.status;
-    const message = error.response?.data?.message || "";
     if (typeof window !== "undefined" && !url.includes("/auth/")) {
       if (status === 401) {
-        window.dispatchEvent(new Event("auth:expired"));
-      }
-      if (status === 403 && message === "Forbidden") {
         window.dispatchEvent(new Event("auth:expired"));
       }
     }
